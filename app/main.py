@@ -1,18 +1,10 @@
-from fastapi  import FastAPI
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.health import router as healthrouter
 from app.api.routes.instagram import router as instagramrouter
-
-from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes.payment import router as paymentrouter
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "https://heightmaxed.netlify.app"],
-    allow_methods=["POST", "GET"],
-    allow_headers=["Content-Type"],
-)
-app.include_router(paymentrouter, prefix="/api/payments")
 
 
 app = FastAPI(
@@ -21,6 +13,18 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app.include_router(healthrouter,  prefix="/api")
+# CORS configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "https://heightmaxed.netlify.app"
+    ],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["*"],
+)
 
-app.include_router(instagramrouter,prefix="/api/webhooks/instagram")
+# API routes
+app.include_router(healthrouter, prefix="/api")
+app.include_router(instagramrouter, prefix="/api/webhooks/instagram")
+app.include_router(paymentrouter, prefix="/api/payments")
